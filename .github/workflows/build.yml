@@ -1,0 +1,61 @@
+name: Build MyNote_iPad
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Unit tests (NotebookCore)
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee test.log
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build unsigned iPad app
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project MyNote_iPad.xcodeproj \
+            -scheme MyNote_iPad \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build.log
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/MyNote_iPad.app Payload/
+          zip -qr MyNote_iPad.ipa Payload
+
+      - name: Upload .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyNote_iPad-ipa
+          path: MyNote_iPad.ipa
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            test.log
+            build.log
+          if-no-files-found: ignore

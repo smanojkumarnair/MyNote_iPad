@@ -1,0 +1,29 @@
+# XcodeGen spec: CI generates MyNote_iPad.xcodeproj from this file (no Xcode project is committed).
+name: MyNote_iPad
+options:
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  NotebookCore:
+    path: .
+targets:
+  MyNote_iPad:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [App]
+    dependencies:
+      - package: NotebookCore
+        product: NotebookCore
+    settings:
+      base:
+        # Change this to something unique to you if Sideloadly complains about the bundle id.
+        PRODUCT_BUNDLE_IDENTIFIER: com.mynote.ipad
+        TARGETED_DEVICE_FAMILY: "2"
+        SWIFT_VERSION: "5.9"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "MyNote iPad"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
